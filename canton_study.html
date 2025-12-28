@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>Cantonese Learning - Bathroom</title>
+    <style>
+        body { font-family: 'PingFang HK', 'Microsoft JhengHei', sans-serif; background-color: #f4f7f6; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .container { max-width: 900px; width: 100%; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; text-align: center; margin-bottom: 30px; }
+        
+        /* 主題圖片樣式 */
+        .theme-section { width: 100%; margin-bottom: 30px; text-align: center; }
+        .theme-card { cursor: pointer; border: 4px solid #3498db; border-radius: 15px; overflow: hidden; display: inline-block; transition: 0.3s; }
+        .theme-card img { width: 100%; max-width: 600px; height: auto; display: block; }
+        .theme-card:hover { transform: scale(1.02); box-shadow: 0 5px 15px rgba(52,152,219,0.4); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
+        .card { background: #fff; border: 2px solid #eee; border-radius: 15px; overflow: hidden; cursor: pointer; transition: 0.3s; text-align: center; }
+        .card:hover { border-color: #27ae60; transform: translateY(-5px); }
+        .card img { width: 100%; height: 140px; object-fit: cover; }
+        .card p { margin: 10px; font-weight: bold; font-size: 16px; }
+
+        /* 彈出層 */
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; justify-content: center; align-items: center; }
+        .modal { background: white; padding: 30px; border-radius: 20px; text-align: center; width: 90%; max-width: 400px; }
+        .option-btn { display: block; width: 100%; padding: 15px; margin: 12px 0; font-size: 18px; border: none; border-radius: 12px; cursor: pointer; transition: 0.2s; font-weight: bold; }
+        .btn-n { background: #e8f5e9; color: #2e7d32; border: 2px solid #2e7d32; }
+        .btn-v { background: #e3f2fd; color: #1565c0; border: 2px solid #1565c0; }
+        .option-btn:hover { filter: brightness(0.9); }
+        .close-link { display: inline-block; margin-top: 15px; color: #999; cursor: pointer; text-decoration: underline; }
+
+        /* 看板 */
+        .display-board { margin-top: 40px; padding: 25px; background: #fffbe6; border-radius: 15px; border: 2px solid #f1c40f; text-align: center; }
+        .hk-text { font-size: 32px; font-weight: bold; color: #333; }
+        .en-text { font-size: 18px; color: #7f8c8d; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏠 Bathroom Scene (廁所)</h1>
+    
+    <div class="theme-section">
+        <div class="theme-card" onclick="playTheme()">
+            <img src="theme_toilet.jpg" alt="Bathroom Theme">
+            <p style="margin: 10px; font-weight: bold; font-size: 20px;">Bathroom (廁所)</p>
+        </div>
+    </div>
+
+    <div class="grid" id="main-grid"></div>
+
+    <div class="display-board">
+        <p id="hk-display" class="hk-text">Please select a card</p>
+        <p id="en-display" class="en-text">點擊上方卡片開始學習</p>
+    </div>
+</div>
+
+<div id="overlay">
+    <div class="modal">
+        <h2 id="modal-title" style="margin-top:0; color:#34495e;">What do you want to learn?</h2>
+        <div id="options-container"></div>
+        <span class="close-link" onclick="closeModal()">Back</span>
+    </div>
+</div>
+
+<script>
+    // 主題發聲功能
+    function playTheme() {
+        document.getElementById('hk-display').innerText = "廁所";
+        document.getElementById('en-display').innerText = "Bathroom";
+        new Audio('n_toilet.mp3').play().catch(e => console.log("Missing n_toilet.mp3"));
+    }
+
+    const data = [
+        { id: "bowl", name: "Toilet Bowl", options: [
+            { label: "Noun: Toilet Bowl", hk: "廁所有馬桶。", en: "There is a toilet bowl.", audio: "n_bowl.mp3", type: "n" },
+            { label: "Action: Pooping", hk: "我喺廁所屙屎。", en: "I am pooping.", audio: "v_poop.mp3", type: "v" },
+            { label: "Action: Peeing", hk: "我喺廁所屙尿。", en: "I am peeing.", audio: "v_pee.mp3", type: "v" }
+        ]},
+        { id: "sink", name: "Sink", options: [
+            { label: "Noun: Sink", hk: "廁所有洗手盆。", en: "There is a sink.", audio: "n_sink.mp3", type: "n" },
+            { label: "Action: Washing hands", hk: "我喺廁所洗手。", en: "I am washing hands.", audio: "v_wash_hands.mp3", type: "v" },
+            { label: "Action: Washing face", hk: "我喺廁所洗面。", en: "I am washing my face.", audio: "v_wash_face.mp3", type: "v" }
+        ]},
+        { id: "showerhead", name: "Shower", options: [
+            { label: "Noun: Shower head", hk: "廁所有花灑。", en: "There is a shower head.", audio: "n_showerhead.mp3", type: "n" },
+            { label: "Action: Taking a shower", hk: "我喺廁所沖涼。", en: "I am taking a shower.", audio: "v_shower.mp3", type: "v" },
+            { label: "Action: Washing hair", hk: "我喺廁所洗頭。", en: "I am washing my hair.", audio: "v_wash_hair.mp3", type: "v" }
+        ]},
+        { id: "tub", name: "Bathtub", options: [
+            { label: "Noun: Bathtub", hk: "廁所有浴缸。", en: "There is a bathtub.", audio: "n_tub.mp3", type: "n" },
+            { label: "Action: Taking a bath", hk: "我喺廁所浸浴。", en: "I am taking a bath.", audio: "v_soak.mp3", type: "v" }
+        ]},
+        { id: "mirror", name: "Mirror", options: [
+            { label: "Noun: Mirror", hk: "廁所有鏡。", en: "There is a mirror.", audio: "n_mirror.mp3", type: "n" },
+            { label: "Action: Looking in mirror", hk: "我喺廁所照鏡。", en: "I am looking in the mirror.", audio: "v_mirror.mp3", type: "v" }
+        ]},
+        { id: "toothbrush", name: "Toothbrush", options: [
+            { label: "Noun: Toothbrush", hk: "廁所有牙刷。", en: "There is a toothbrush.", audio: "n_toothbrush.mp3", type: "n" },
+            { label: "Action: Brushing teeth", hk: "我喺廁所刷牙。", en: "I am brushing my teeth.", audio: "v_brush_teeth.mp3", type: "v" }
+        ]}
+    ];
+
+    const grid = document.getElementById('main-grid');
+    data.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `<img src="${item.id}.jpg"><p>${item.name}</p>`;
+        card.onclick = () => openModal(item);
+        grid.appendChild(card);
+    });
+
+    function openModal(item) {
+        document.getElementById('modal-title').innerText = "Actions for " + item.name;
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        item.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = `option-btn btn-${opt.type}`;
+            btn.innerText = opt.label;
+            btn.onclick = () => {
+                document.getElementById('hk-display').innerText = opt.hk;
+                document.getElementById('en-display').innerText = opt.en;
+                new Audio(opt.audio).play();
+                closeModal();
+            };
+            container.appendChild(btn);
+        });
+        document.getElementById('overlay').style.display = 'flex';
+    }
+
+    function closeModal() { document.getElementById('overlay').style.display = 'none'; }
+</script>
+</body>
+</html>
